@@ -1,0 +1,5 @@
+{
+  "name": "Gestion des Statistiques de la DPSP",
+  "description": "Application de suivi et de reporting pour les patrouilles, inspections et événements marins de la DPSP.",
+  "requestFramePermissions": []
+}
