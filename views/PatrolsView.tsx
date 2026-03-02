@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { TableCard } from '../components/TableCard';
 import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from 'recharts';
 import { useData } from '../context/DataContext';
-import { Trash2, Plus, Edit2, Check, X } from 'lucide-react';
+import { Trash2, Plus, Edit2, Check, X, Save } from 'lucide-react';
 import { Mission } from '../types';
 
 const COLORS = ['#0369a1', '#0ea5e9', '#38bdf8', '#7dd3fc', '#bae6fd'];
@@ -11,6 +11,7 @@ export const PatrolsView: React.FC = () => {
   const { data, updatePatrol, updateCSSC, updateMarine, updateDPSPVedette, addMission, updateMission, deleteMission } = useData();
   const [isAdding, setIsAdding] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [saveSuccess, setSaveSuccess] = useState<string | null>(null);
   const [newMission, setNewMission] = useState<Omit<Mission, 'id'>>({
     date: new Date().toISOString().split('T')[0],
     type: 'Aérienne',
@@ -121,7 +122,28 @@ export const PatrolsView: React.FC = () => {
       </div>
 
       {/* Journal des Missions */}
-      <TableCard title="Journal des Missions de Patrouille">
+      <TableCard 
+        title="Journal des Missions de Patrouille"
+        actions={
+          <div className="flex items-center gap-3">
+            {saveSuccess === 'journal' && (
+              <span className="text-emerald-600 text-xs font-bold animate-fade-in flex items-center gap-1">
+                <Check size={14} /> Données enregistrées
+              </span>
+            )}
+            <button 
+              onClick={() => {
+                setSaveSuccess('journal');
+                setTimeout(() => setSaveSuccess(null), 3000);
+              }}
+              className="flex items-center gap-2 bg-blue-600 text-white px-3 py-1.5 rounded-md hover:bg-blue-700 transition-colors text-sm font-bold shadow-sm"
+            >
+              <Save size={16} />
+              Enregistrer
+            </button>
+          </div>
+        }
+      >
         <div className="p-4 border-b border-gray-100 flex justify-end">
           <button 
             onClick={() => setIsAdding(true)}
@@ -202,7 +224,29 @@ export const PatrolsView: React.FC = () => {
       </TableCard>
       
       {/* Tableau Patrouille aérienne */}
-      <TableCard title="III.1 : Tableau Patrouille aérienne (Totaux mensuels)" subtitle="Saisissez les valeurs consolidées pour chaque mois">
+      <TableCard 
+        title="III.1 : Tableau Patrouille aérienne (Totaux mensuels)" 
+        subtitle="Saisissez les valeurs consolidées pour chaque mois"
+        actions={
+          <div className="flex items-center gap-3">
+            {saveSuccess === 'aerial' && (
+              <span className="text-emerald-600 text-xs font-bold animate-fade-in flex items-center gap-1">
+                <Check size={14} /> Données enregistrées
+              </span>
+            )}
+            <button 
+              onClick={() => {
+                setSaveSuccess('aerial');
+                setTimeout(() => setSaveSuccess(null), 3000);
+              }}
+              className="flex items-center gap-2 bg-blue-600 text-white px-3 py-1.5 rounded-md hover:bg-blue-700 transition-colors text-sm font-bold shadow-sm"
+            >
+              <Save size={16} />
+              Enregistrer
+            </button>
+          </div>
+        }
+      >
         <table className={tableClasses}>
           <thead>
             <tr>
@@ -316,7 +360,28 @@ export const PatrolsView: React.FC = () => {
       </TableCard>
 
       {/* Tableau Patrouilles maritimes CSSC */}
-      <TableCard title="III.2 : Tableau Patrouilles maritimes de surveillance participative par les CSSC">
+      <TableCard 
+        title="III.2 : Tableau Patrouilles maritimes de surveillance participative par les CSSC"
+        actions={
+          <div className="flex items-center gap-3">
+            {saveSuccess === 'cssc' && (
+              <span className="text-emerald-600 text-xs font-bold animate-fade-in flex items-center gap-1">
+                <Check size={14} /> Données enregistrées
+              </span>
+            )}
+            <button 
+              onClick={() => {
+                setSaveSuccess('cssc');
+                setTimeout(() => setSaveSuccess(null), 3000);
+              }}
+              className="flex items-center gap-2 bg-blue-600 text-white px-3 py-1.5 rounded-md hover:bg-blue-700 transition-colors text-sm font-bold shadow-sm"
+            >
+              <Save size={16} />
+              Enregistrer
+            </button>
+          </div>
+        }
+      >
         <table className={tableClasses}>
           <thead>
             <tr>
@@ -397,7 +462,28 @@ export const PatrolsView: React.FC = () => {
       </TableCard>
 
       {/* Tableau Marine Nationale */}
-      <TableCard title="III.3 : Tableau des Patrouilles de surveillance maritime par la Marine Nationale">
+      <TableCard 
+        title="III.3 : Tableau des Patrouilles de surveillance maritime par la Marine Nationale"
+        actions={
+          <div className="flex items-center gap-3">
+            {saveSuccess === 'marine' && (
+              <span className="text-emerald-600 text-xs font-bold animate-fade-in flex items-center gap-1">
+                <Check size={14} /> Données enregistrées
+              </span>
+            )}
+            <button 
+              onClick={() => {
+                setSaveSuccess('marine');
+                setTimeout(() => setSaveSuccess(null), 3000);
+              }}
+              className="flex items-center gap-2 bg-blue-600 text-white px-3 py-1.5 rounded-md hover:bg-blue-700 transition-colors text-sm font-bold shadow-sm"
+            >
+              <Save size={16} />
+              Enregistrer
+            </button>
+          </div>
+        }
+      >
         <table className={tableClasses}>
           <thead>
             <tr>
@@ -482,7 +568,28 @@ export const PatrolsView: React.FC = () => {
       </TableCard>
 
        {/* Tableau DPSP */}
-       <TableCard title="III.4 : Tableau des Patrouilles de surveillance maritime par la vedette DPSP">
+       <TableCard 
+        title="III.4 : Tableau des Patrouilles de surveillance maritime par la vedette DPSP"
+        actions={
+          <div className="flex items-center gap-3">
+            {saveSuccess === 'dpsp' && (
+              <span className="text-emerald-600 text-xs font-bold animate-fade-in flex items-center gap-1">
+                <Check size={14} /> Données enregistrées
+              </span>
+            )}
+            <button 
+              onClick={() => {
+                setSaveSuccess('dpsp');
+                setTimeout(() => setSaveSuccess(null), 3000);
+              }}
+              className="flex items-center gap-2 bg-blue-600 text-white px-3 py-1.5 rounded-md hover:bg-blue-700 transition-colors text-sm font-bold shadow-sm"
+            >
+              <Save size={16} />
+              Enregistrer
+            </button>
+          </div>
+        }
+      >
         <table className={tableClasses}>
           <thead>
             <tr>

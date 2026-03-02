@@ -7,6 +7,7 @@ import { InspectionsView } from './views/InspectionsView';
 import { SafetyView } from './views/SafetyView';
 import { OverviewView } from './views/OverviewView';
 import { ReportingView } from './views/ReportingView';
+import { QuarterlyReportingView } from './views/QuarterlyReportingView';
 import { DPSPLogo } from './components/Logo';
 import { DataProvider } from './context/DataContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
@@ -27,6 +28,8 @@ const MainApp: React.FC = () => {
         return <OverviewView />;
       case AppView.REPORTING:
         return <ReportingView />;
+      case AppView.QUARTERLY_REPORT:
+        return <QuarterlyReportingView />;
       case AppView.PATROLS:
         return <PatrolsView />;
       case AppView.VMS_CONTROL:

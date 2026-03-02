@@ -1,6 +1,6 @@
 import React from 'react';
 import { AppView } from '../types';
-import { ShipIcon, ChartIcon, ShieldIcon, LifebuoyIcon } from './Icons';
+import { ShipIcon, ChartIcon, ShieldIcon, LifebuoyIcon, QuarterlyIcon } from './Icons';
 import { LayoutDashboard, FileText } from 'lucide-react';
 import { DPSPLogo } from './Logo';
 
@@ -13,6 +13,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ activeView, onViewChange }) =>
   const navItems = [
     { id: AppView.OVERVIEW, label: "Vue d'ensemble", icon: <LayoutDashboard size={20} /> },
     { id: AppView.REPORTING, label: 'Reporting Activités', icon: <FileText size={20} /> },
+    { id: AppView.QUARTERLY_REPORT, label: 'Reporting Trimestriel', icon: <QuarterlyIcon /> },
     { id: AppView.PATROLS, label: 'Patrouilles', icon: <ShipIcon /> },
     { id: AppView.VMS_CONTROL, label: 'Suivi VMS', icon: <ChartIcon /> },
     { id: AppView.INSPECTIONS, label: 'Inspections & Contrôles', icon: <ShieldIcon /> },

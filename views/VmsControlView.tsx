@@ -24,6 +24,40 @@ export const VmsControlView: React.FC = () => {
     { name: 'Navires Étrangers', value: foreignVms || 0 },
   ].filter(d => d.value > 0);
 
+  const renderVmsRow = (tableId: string, rowId: string) => {
+    const val2026 = Number(data.genericTables[tableId]?.[rowId]?.['2026']) || 0;
+    const val2025 = Number(data.genericTables[tableId]?.[rowId]?.['2025']) || 0;
+    const variation = val2026 - val2025;
+    const evolution = val2025 !== 0 ? ((variation / val2025) * 100).toFixed(1) : '0';
+
+    return (
+      <>
+        <td className={tdCenterClasses}>
+          <input 
+            type="number" 
+            className={inputClasses} 
+            value={data.genericTables[tableId]?.[rowId]?.['2026'] || ''} 
+            onChange={(e) => updateGenericTable(tableId, rowId, '2026', e.target.value)} 
+          />
+        </td>
+        <td className={tdCenterClasses}>
+          <input 
+            type="number" 
+            className={inputClasses} 
+            value={data.genericTables[tableId]?.[rowId]?.['2025'] || ''} 
+            onChange={(e) => updateGenericTable(tableId, rowId, '2025', e.target.value)} 
+          />
+        </td>
+        <td className={`${tdCenterClasses} font-medium ${variation >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>
+          {variation > 0 ? `+${variation}` : variation}
+        </td>
+        <td className={`${tdCenterClasses} font-bold ${Number(evolution) >= 0 ? 'text-emerald-700' : 'text-rose-700'}`}>
+          {val2025 !== 0 ? (Number(evolution) > 0 ? `+${evolution}%` : `${evolution}%`) : '-'}
+        </td>
+      </>
+    );
+  };
+
   return (
     <div className="space-y-8 animate-fade-in">
       
@@ -118,16 +152,7 @@ export const VmsControlView: React.FC = () => {
             {['Démersale Côtière (LPDC)', 'Démersale Profonde (LPDP)', 'Pélagique Côtière (LPPC)', 'Pélagique Hauturière (LPPH)'].map((type) => (
               <tr key={type} className={trHover}>
                 <td className={`${tdClasses} font-medium`}>{type}</td>
-                {['2026', '2025', 'variation', 'evolution'].map(field => (
-                  <td key={field} className={tdCenterClasses}>
-                    <input 
-                      type="text" 
-                      className={inputClasses} 
-                      value={data.genericTables['IV.1']?.[type]?.[field] || ''} 
-                      onChange={(e) => updateGenericTable('IV.1', type, field, e.target.value)} 
-                    />
-                  </td>
-                ))}
+                {renderVmsRow('IV.1', type)}
               </tr>
             ))}
           </tbody>
@@ -152,20 +177,11 @@ export const VmsControlView: React.FC = () => {
               { nat: 'ESPAGNOLE', type: 'Licence Pêche Démersale Profonde (LPDP)' },
               { nat: 'ESPAGNOLE', type: 'Licence Pêche Pélagique Hauturière (LPPH)' },
               { nat: 'FRANCAISE', type: 'Licence Pêche Pélagique Hauturière (LPPH)' }
-            ].map((row, idx) => (
+            ].map((row) => (
               <tr key={`${row.nat}-${row.type}`} className={trHover}>
                 <td className={`${tdClasses} font-bold`}>{row.nat}</td>
                 <td className={tdClasses}>{row.type}</td>
-                {['2026', '2025', 'variation', 'evolution'].map(field => (
-                  <td key={field} className={tdCenterClasses}>
-                    <input 
-                      type="text" 
-                      className={inputClasses} 
-                      value={data.genericTables['IV.2']?.[`${row.nat}-${row.type}`]?.[field] || ''} 
-                      onChange={(e) => updateGenericTable('IV.2', `${row.nat}-${row.type}`, field, e.target.value)} 
-                    />
-                  </td>
-                ))}
+                {renderVmsRow('IV.2', `${row.nat}-${row.type}`)}
               </tr>
             ))}
           </tbody>
@@ -188,16 +204,7 @@ export const VmsControlView: React.FC = () => {
             {['Navires nationaux', 'Navires étrangers'].map((type) => (
               <tr key={type} className={trHover}>
                 <td className={`${tdClasses} font-medium`}>{type}</td>
-                {['2026', '2025', 'variation', 'evolution'].map(field => (
-                  <td key={field} className={tdCenterClasses}>
-                    <input 
-                      type="text" 
-                      className={inputClasses} 
-                      value={data.genericTables['IV.3']?.[type]?.[field] || ''} 
-                      onChange={(e) => updateGenericTable('IV.3', type, field, e.target.value)} 
-                    />
-                  </td>
-                ))}
+                {renderVmsRow('IV.3', type)}
               </tr>
             ))}
           </tbody>

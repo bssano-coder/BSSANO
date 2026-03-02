@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { TableCard } from '../components/TableCard';
 import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from 'recharts';
 import { useData } from '../context/DataContext';
-import { Trash2, Plus, Edit2, Check, X } from 'lucide-react';
+import { Trash2, Plus, Edit2, Check, X, Save } from 'lucide-react';
 import { InspectionRecord } from '../types';
 
 const COLORS = ['#0369a1', '#0ea5e9', '#38bdf8', '#7dd3fc', '#bae6fd', '#0c4a6e', '#0284c7'];
@@ -10,6 +10,14 @@ const COLORS = ['#0369a1', '#0ea5e9', '#38bdf8', '#7dd3fc', '#bae6fd', '#0c4a6e'
 export const InspectionsView: React.FC = () => {
   const { data, updateInspection, updateGenericTable, addInspectionRecord, updateInspectionRecord, deleteInspectionRecord } = useData();
   const [isAdding, setIsAdding] = useState(false);
+  const [saveStatus, setSaveStatus] = useState<{[key: string]: boolean}>({});
+  
+  const handleSaveFeedback = (tableId: string) => {
+    setSaveStatus(prev => ({ ...prev, [tableId]: true }));
+    setTimeout(() => {
+      setSaveStatus(prev => ({ ...prev, [tableId]: false }));
+    }, 2000);
+  };
   const [newRecord, setNewRecord] = useState<Omit<InspectionRecord, 'id'>>({
     date: new Date().toISOString().split('T')[0],
     vesselName: '',
@@ -225,56 +233,139 @@ export const InspectionsView: React.FC = () => {
             <tr>
               <th className={thClasses}>Nationalités</th>
               <th className={thCenterClasses}>Nombre</th>
+              <th className={thCenterClasses}>%</th>
             </tr>
           </thead>
           <tbody className="bg-white divide-y divide-gray-200">
-            {['SENEGALAISE', 'ESPAGNOLE', 'CHINOISE', 'GAMBIENNE', 'IVOIRIENNE', 'MAURITANIENNE'].map(nat => (
-               <tr key={nat} className={trHover}>
-                 <td className={`${tdClasses} font-medium`}>{nat}</td>
-                 <td className={tdCenterClasses}>
-                    <input 
-                      type="number" 
-                      className={inputClasses} 
-                      value={data.inspections.nationality[nat] || ''} 
-                      onChange={(e) => updateInspection('nationality', nat, e.target.value)} 
-                    />
-                 </td>
-               </tr>
-            ))}
+            {(() => {
+              const nats = ['SENEGALAISE', 'ESPAGNOLE', 'CHINOISE', 'GAMBIENNE', 'IVOIRIENNE', 'MAURITANIENNE'];
+              const total = nats.reduce((acc, nat) => acc + (Number(data.inspections.nationality[nat]) || 0), 0);
+              return (
+                <>
+                  {nats.map(nat => {
+                    const count = Number(data.inspections.nationality[nat]) || 0;
+                    const percent = total > 0 ? ((count / total) * 100).toFixed(1) : '0';
+                    return (
+                      <tr key={nat} className={trHover}>
+                        <td className={`${tdClasses} font-medium`}>{nat}</td>
+                        <td className={tdCenterClasses}>
+                          <input 
+                            type="number" 
+                            className={inputClasses} 
+                            value={data.inspections.nationality[nat] || ''} 
+                            onChange={(e) => updateInspection('nationality', nat, e.target.value)} 
+                          />
+                        </td>
+                        <td className={tdCenterClasses + " font-medium text-blue-600"}>
+                          {total > 0 ? `${percent}%` : '-'}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                  <tr className="bg-gray-50 font-bold">
+                    <td className={tdClasses}>TOTAL</td>
+                    <td className={tdCenterClasses}>{total}</td>
+                    <td className={tdCenterClasses}>100%</td>
+                  </tr>
+                </>
+              );
+            })()}
           </tbody>
         </table>
       </TableCard>
 
       {/* IV.4.2 */}
-      <TableCard title="IV.4.2 : Tableau nombre d’inspections de navires étrangers par option">
-        <table className={tableClasses}>
-          <thead>
-            <tr>
-              <th className={thClasses}>Indicateurs</th>
-              {['CC DEMC', 'CC DEMP', 'CP DEMC', 'CP DEMP', 'PALANGRIER', 'REEFER', 'SENNEUR', 'CANNEUR', 'SARDINIER', 'Total général'].map(opt => (
-                <th key={opt} className={thCenterClasses}>{opt}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody className="bg-white divide-y divide-gray-200">
-             {['Nombre Trim.1', 'Part en %', 'Rappel Trim 1/ 2025', 'Variation', 'Evolution en %'].map((row) => (
-              <tr key={row} className={trHover}>
-                <td className={`${tdClasses} font-medium`}>{row}</td>
-                {['CC DEMC', 'CC DEMP', 'CP DEMC', 'CP DEMP', 'PALANGRIER', 'REEFER', 'SENNEUR', 'CANNEUR', 'SARDINIER', 'Total général'].map(opt => (
-                  <td key={opt} className={tdCenterClasses}>
-                    <input 
-                      type="number" 
-                      className={inputClasses} 
-                      value={data.genericTables['IV.4.2']?.[row]?.[opt] || ''} 
-                      onChange={(e) => updateGenericTable('IV.4.2', row, opt, e.target.value)} 
-                    />
-                  </td>
+      <div className="relative">
+        <TableCard title="IV.4.2 : Tableau nombre d’inspections de navires étrangers par option">
+          <div className="p-4 border-b border-gray-100 flex justify-end bg-white">
+            <button 
+              onClick={() => handleSaveFeedback('IV.4.2')}
+              className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-all text-sm font-medium shadow-sm ${
+                saveStatus['IV.4.2'] 
+                ? 'bg-emerald-100 text-emerald-700 border border-emerald-200' 
+                : 'bg-blue-600 text-white hover:bg-blue-700'
+              }`}
+            >
+              {saveStatus['IV.4.2'] ? <Check size={18} /> : <Save size={18} />}
+              {saveStatus['IV.4.2'] ? 'Données enregistrées' : 'Enregistrer le tableau'}
+            </button>
+          </div>
+          <table className={tableClasses}>
+            <thead>
+              <tr>
+                <th className={thClasses}>Indicateurs</th>
+                {['CC DEMC', 'CC DEMP', 'CP DEMC', 'CP DEMP', 'PALANGRIER', 'REEFER', 'SENNEUR', 'CANNEUR', 'SARDINIER'].map(opt => (
+                  <th key={opt} className={thCenterClasses}>{opt}</th>
                 ))}
+                <th className={thCenterClasses}>Total général</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </TableCard>
+            </thead>
+            <tbody className="bg-white divide-y divide-gray-200">
+               {['Nombre Trim.1', 'Part en %', 'Rappel Trim 1/ 2025', 'Variation', 'Evolution en %'].map((row) => {
+                const options = ['CC DEMC', 'CC DEMP', 'CP DEMC', 'CP DEMP', 'PALANGRIER', 'REEFER', 'SENNEUR', 'CANNEUR', 'SARDINIER'];
+                
+                const totalCurrent = options.reduce((acc, opt) => acc + (Number(data.genericTables['IV.4.2']?.['Nombre Trim.1']?.[opt]) || 0), 0);
+                const totalPrevious = options.reduce((acc, opt) => acc + (Number(data.genericTables['IV.4.2']?.['Rappel Trim 1/ 2025']?.[opt]) || 0), 0);
+                const totalVariation = totalCurrent - totalPrevious;
+                const totalEvolution = totalPrevious !== 0 ? ((totalVariation / totalPrevious) * 100).toFixed(1) : '0';
+
+                return (
+                  <tr key={row} className={trHover}>
+                    <td className={`${tdClasses} font-medium`}>{row}</td>
+                    {options.map(opt => {
+                      const valCurrent = Number(data.genericTables['IV.4.2']?.['Nombre Trim.1']?.[opt]) || 0;
+                      const valPrevious = Number(data.genericTables['IV.4.2']?.['Rappel Trim 1/ 2025']?.[opt]) || 0;
+                      const variation = valCurrent - valPrevious;
+                      const evolution = valPrevious !== 0 ? ((variation / valPrevious) * 100).toFixed(1) : '0';
+                      const part = totalCurrent > 0 ? ((valCurrent / totalCurrent) * 100).toFixed(1) : '0';
+
+                      if (row === 'Nombre Trim.1' || row === 'Rappel Trim 1/ 2025') {
+                        return (
+                          <td key={opt} className={tdCenterClasses}>
+                            <input 
+                              type="number" 
+                              className={inputClasses} 
+                              value={data.genericTables['IV.4.2']?.[row]?.[opt] || ''} 
+                              onChange={(e) => updateGenericTable('IV.4.2', row, opt, e.target.value)} 
+                            />
+                          </td>
+                        );
+                      }
+
+                      let displayValue = '';
+                      let colorClass = 'text-gray-700';
+
+                      if (row === 'Part en %') {
+                        displayValue = `${part}%`;
+                      } else if (row === 'Variation') {
+                        displayValue = variation > 0 ? `+${variation}` : `${variation}`;
+                        colorClass = variation > 0 ? 'text-emerald-600 font-medium' : variation < 0 ? 'text-rose-600 font-medium' : 'text-gray-400';
+                      } else if (row === 'Evolution en %') {
+                        displayValue = valPrevious !== 0 ? (Number(evolution) > 0 ? `+${evolution}%` : `${evolution}%`) : '-';
+                        colorClass = Number(evolution) > 0 ? 'text-emerald-700 font-bold' : Number(evolution) < 0 ? 'text-rose-700 font-bold' : 'text-gray-400';
+                      }
+
+                      return (
+                        <td key={opt} className={`${tdCenterClasses} ${colorClass} py-3`}>
+                          {displayValue}
+                        </td>
+                      );
+                    })}
+                    <td className={tdCenterClasses + " font-bold bg-gray-50"}>
+                      {row === 'Nombre Trim.1' ? totalCurrent :
+                       row === 'Rappel Trim 1/ 2025' ? totalPrevious :
+                       row === 'Part en %' ? '100%' :
+                       row === 'Variation' ? (totalVariation > 0 ? `+${totalVariation}` : totalVariation) :
+                       row === 'Evolution en %' ? (totalPrevious !== 0 ? (Number(totalEvolution) > 0 ? `+${totalEvolution}%` : `${totalEvolution}%`) : '-') :
+                       ''}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </TableCard>
+      </div>
 
       {/* IV.4.3 (Débarquements) */}
       <TableCard title="IV.4.3 : Tableau nombre d’inspections par nationalité" subtitle="Débarquements par nationalité">
@@ -287,27 +378,39 @@ export const InspectionsView: React.FC = () => {
             </tr>
           </thead>
           <tbody className="bg-white divide-y divide-gray-200">
-            {['SENEGALAISE', 'ESPAGNOLE', 'CHINOISE', 'GAMBIENNE', 'IVOIRIENNE', 'BISSAU GUINENNE', 'MAURITANIENNE', 'EGYPTIENNE', 'SAN SALVADORIENNE', 'PANAMEENNE', 'GUINEENNE', 'ANGOLAIS', 'TAIWANAISE', 'COREENNE'].map(nat => (
-               <tr key={nat} className={trHover}>
-                 <td className={`${tdClasses} font-medium`}>{nat}</td>
-                 <td className={tdCenterClasses}>
-                    <input 
-                      type="number" 
-                      className={inputClasses} 
-                      value={data.genericTables['IV.4.3_deb']?.[nat]?.['count'] || ''} 
-                      onChange={(e) => updateGenericTable('IV.4.3_deb', nat, 'count', e.target.value)} 
-                    />
-                 </td>
-                 <td className={tdCenterClasses}>
-                    <input 
-                      type="number" 
-                      className={inputClasses} 
-                      value={data.genericTables['IV.4.3_deb']?.[nat]?.['percent'] || ''} 
-                      onChange={(e) => updateGenericTable('IV.4.3_deb', nat, 'percent', e.target.value)} 
-                    />
-                 </td>
-               </tr>
-            ))}
+            {(() => {
+              const nats = ['SENEGALAISE', 'ESPAGNOLE', 'CHINOISE', 'GAMBIENNE', 'IVOIRIENNE', 'BISSAU GUINENNE', 'MAURITANIENNE', 'EGYPTIENNE', 'SAN SALVADORIENNE', 'PANAMEENNE', 'GUINEENNE', 'ANGOLAIS', 'TAIWANAISE', 'COREENNE'];
+              const total = nats.reduce((acc, nat) => acc + (Number(data.genericTables['IV.4.3_deb']?.[nat]?.['count']) || 0), 0);
+              return (
+                <>
+                  {nats.map(nat => {
+                    const count = Number(data.genericTables['IV.4.3_deb']?.[nat]?.['count']) || 0;
+                    const percent = total > 0 ? ((count / total) * 100).toFixed(1) : '0';
+                    return (
+                      <tr key={nat} className={trHover}>
+                        <td className={`${tdClasses} font-medium`}>{nat}</td>
+                        <td className={tdCenterClasses}>
+                          <input 
+                            type="number" 
+                            className={inputClasses} 
+                            value={data.genericTables['IV.4.3_deb']?.[nat]?.['count'] || ''} 
+                            onChange={(e) => updateGenericTable('IV.4.3_deb', nat, 'count', e.target.value)} 
+                          />
+                        </td>
+                        <td className={tdCenterClasses + " font-medium text-blue-600"}>
+                          {total > 0 ? `${percent}%` : '-'}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                  <tr className="bg-gray-50 font-bold">
+                    <td className={tdClasses}>TOTAL</td>
+                    <td className={tdCenterClasses}>{total}</td>
+                    <td className={tdCenterClasses}>100%</td>
+                  </tr>
+                </>
+              );
+            })()}
           </tbody>
         </table>
       </TableCard>
@@ -320,15 +423,16 @@ export const InspectionsView: React.FC = () => {
           <thead>
             <tr>
               <th className={thClasses}>PREMIER TRIMESTRE 2026</th>
-              {['CP DemC', 'CC DemC', 'CC DemP', 'CP DemP', 'CP PelC', 'Senneur', 'Canneur', 'Total'].map(opt => (
+              {['CP DemC', 'CC DemC', 'CC DemP', 'CP DemP', 'CP PelC', 'Senneur', 'Canneur'].map(opt => (
                 <th key={opt} className={thCenterClasses}>{opt}</th>
               ))}
+              <th className={thCenterClasses}>Total</th>
             </tr>
           </thead>
           <tbody className="bg-white divide-y divide-gray-200">
              <tr className={trHover}>
                 <td className={`${tdClasses} text-gray-400 italic`}>Nombre</td>
-                {['CP DemC', 'CC DemC', 'CC DemP', 'CP DemP', 'CP PelC', 'Senneur', 'Canneur', 'Total'].map(opt => (
+                {['CP DemC', 'CC DemC', 'CC DemP', 'CP DemP', 'CP PelC', 'Senneur', 'Canneur'].map(opt => (
                   <td key={opt} className={tdCenterClasses}>
                     <input 
                       type="number" 
@@ -338,6 +442,9 @@ export const InspectionsView: React.FC = () => {
                     />
                   </td>
                 ))}
+                <td className={tdCenterClasses + " font-bold"}>
+                  {['CP DemC', 'CC DemC', 'CC DemP', 'CP DemP', 'CP PelC', 'Senneur', 'Canneur'].reduce((acc, opt) => acc + (Number(data.genericTables['IV.5.1']?.['Nombre']?.[opt]) || 0), 0)}
+                </td>
               </tr>
           </tbody>
         </table>
@@ -349,15 +456,16 @@ export const InspectionsView: React.FC = () => {
           <thead>
             <tr>
               <th className={thClasses}>PREMIER TRIMESTRE 2026</th>
-              {['CP DemC', 'CC DemC', 'CC DemP', 'CP DemP', 'CP PelC', 'Senneur', 'Canneur', 'Total'].map(opt => (
+              {['CP DemC', 'CC DemC', 'CC DemP', 'CP DemP', 'CP PelC', 'Senneur', 'Canneur'].map(opt => (
                 <th key={opt} className={thCenterClasses}>{opt}</th>
               ))}
+              <th className={thCenterClasses}>Total</th>
             </tr>
           </thead>
           <tbody className="bg-white divide-y divide-gray-200">
              <tr className={trHover}>
                 <td className={`${tdClasses} text-gray-400 italic`}>Nombre</td>
-                {['CP DemC', 'CC DemC', 'CC DemP', 'CP DemP', 'CP PelC', 'Senneur', 'Canneur', 'Total'].map(opt => (
+                {['CP DemC', 'CC DemC', 'CC DemP', 'CP DemP', 'CP PelC', 'Senneur', 'Canneur'].map(opt => (
                   <td key={opt} className={tdCenterClasses}>
                     <input 
                       type="number" 
@@ -367,6 +475,9 @@ export const InspectionsView: React.FC = () => {
                     />
                   </td>
                 ))}
+                <td className={tdCenterClasses + " font-bold"}>
+                  {['CP DemC', 'CC DemC', 'CC DemP', 'CP DemP', 'CP PelC', 'Senneur', 'Canneur'].reduce((acc, opt) => acc + (Number(data.genericTables['IV.5.2']?.['Nombre']?.[opt]) || 0), 0)}
+                </td>
               </tr>
           </tbody>
         </table>
